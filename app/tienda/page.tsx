@@ -25,8 +25,8 @@ export default function TiendaPage() {
 
       <FilterBar cat={cat} sort={sort} onCat={setCat} onSort={setSort} />
 
-      <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '30px 32px 110px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '24px 18px' }}>
+      <section className="mob-px" style={{ maxWidth: '1320px', margin: '0 auto', padding: '30px 32px 110px' }}>
+        <div className="g4-store">
           {products.map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
       </section>

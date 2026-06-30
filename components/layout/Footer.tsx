@@ -8,31 +8,17 @@ export function Footer() {
   const [email, setEmail] = useState('');
 
   const col: React.CSSProperties = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '11px',
-    fontSize: '13px',
-    color: '#c5c3b9',
+    display: 'flex', flexDirection: 'column', gap: '11px', fontSize: '13px', color: '#c5c3b9',
   };
 
   return (
-    <footer style={{ background: '#191B17', color: '#EDEBE3', padding: '72px 0 30px' }}>
-      <div style={{ maxWidth: '1320px', margin: '0 auto', padding: '0 32px' }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1.7fr 1fr 1fr 1fr',
-            gap: '40px',
-            paddingBottom: '48px',
-            borderBottom: '1px solid #34372f',
-          }}
-        >
+    <footer style={{ background: '#191B17', color: '#EDEBE3', padding: '60px 0 30px' }}>
+      <div style={{ maxWidth: '1320px', margin: '0 auto', padding: '0 24px' }}>
+        <div className="g-footer-cols mob-px">
           {/* Brand + newsletter */}
           <div>
-            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 600, fontSize: '30px', letterSpacing: '0.22em' }}>
-              NEW
-            </div>
-            <p style={{ fontSize: '13px', color: '#9a9d94', margin: '18px 0 16px', maxWidth: '250px' }}>
+            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 600, fontSize: '30px', letterSpacing: '0.22em' }}>NEW</div>
+            <p style={{ fontSize: '13px', color: '#9a9d94', margin: '16px 0 14px', maxWidth: '250px' }}>
               Recibe primero los lanzamientos y editoriales. Sin ruido, solo lo esencial.
             </p>
             <form
@@ -88,7 +74,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '22px', fontSize: '11px', letterSpacing: '0.08em', color: '#7d8077' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', paddingTop: '22px', fontSize: '11px', letterSpacing: '0.08em', color: '#7d8077' }}>
           <span>© 2026 NEW · Todos los derechos reservados</span>
           <span>Privacidad · Cookies · Términos</span>
         </div>

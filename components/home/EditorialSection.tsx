@@ -3,11 +3,11 @@ import Link from 'next/link';
 
 export function EditorialSection() {
   return (
-    <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '104px 32px' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '56px', alignItems: 'center' }}>
+    <section className="mob-px" style={{ maxWidth: '1320px', margin: '0 auto', padding: '80px 32px' }}>
+      <div className="g2-gap">
         <div style={{ order: 2 }}>
           <div style={{ fontSize: '11px', letterSpacing: '0.24em', textTransform: 'uppercase', color: '#3B4A3F', marginBottom: '22px' }}>Nuestra filosofía</div>
-          <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: '46px', lineHeight: 1.05, margin: '0 0 22px' }}>
+          <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: 'clamp(32px,4vw,46px)', lineHeight: 1.05, margin: '0 0 22px' }}>
             Menos prendas,<br /><span style={{ fontStyle: 'italic' }}>mejor elegidas.</span>
           </h2>
           <p style={{ fontSize: '16px', color: '#4A4D45', maxWidth: '440px', margin: '0 0 30px' }}>Diseñamos para el armario que de verdad usas.</p>
@@ -18,7 +18,7 @@ export function EditorialSection() {
             src="/images/imagen-filosofia.jpg"
             alt="Nuestra filosofía"
             fill
-            sizes="(max-width:1320px) 50vw, 630px"
+            sizes="(max-width:768px) 100vw, (max-width:1320px) 50vw, 630px"
             style={{ objectFit: 'cover' }}
           />
         </div>

@@ -29,7 +29,7 @@ export function ProductInfo({ product }: { product: Product }) {
   };
 
   return (
-    <div style={{ position: 'sticky', top: '90px' }}>
+    <div className="product-info-sticky" style={{ position: 'sticky', top: '90px' }}>
       <div style={{ fontSize: '11px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#3B4A3F', marginBottom: '14px' }}>{product.cat}</div>
       <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: '46px', lineHeight: 1.02, margin: 0 }}>{product.name}</h1>
       <div style={{ fontSize: '22px', margin: '16px 0 4px' }}>{usd(product.price)}</div>

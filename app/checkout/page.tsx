@@ -56,7 +56,7 @@ export default function CheckoutPage() {
       </section>
 
       <section style={{ maxWidth: '1080px', margin: '0 auto', padding: '44px 32px 110px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '56px', alignItems: 'start' }}>
+        <div className="g-checkout">
 
           {/* Left — step content */}
           <div>

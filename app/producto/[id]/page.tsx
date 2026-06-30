@@ -19,7 +19,7 @@ export default function ProductoPage({ params }: { params: { id: string } }) {
         <div style={{ fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#8a8d84', marginBottom: '24px' }}>
           <Link href="/">Inicio</Link> · <Link href="/tienda">Tienda</Link> · <span style={{ color: '#3A3D37' }}>{product.name}</span>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1.15fr 1fr', gap: '56px', alignItems: 'start' }}>
+        <div className="g-product">
           <ProductGallery product={product} />
           <ProductInfo product={product} />
         </div>

@@ -18,7 +18,7 @@ export default function ColeccionesPage() {
       {/* List */}
       <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '0 32px 110px' }}>
         {COLLECTIONS.map((c, i) => (
-          <div key={c.id} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0, alignItems: 'stretch', borderBottom: '1px solid #E2DFD5' }}>
+          <div key={c.id} className="g-col-row">
             <div style={{ aspectRatio: '16/11', background: c.tint, position: 'relative', overflow: 'hidden', order: i % 2 === 0 ? 1 : 2 }}>
               {c.image
                 ? <Image src={c.image} alt={c.name} fill sizes="(max-width:1320px) 50vw, 660px" style={{ objectFit: 'cover' }} />

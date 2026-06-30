@@ -21,7 +21,7 @@ export default function NosotrosPage() {
       </section>
 
       <section style={{ background: '#191B17', color: '#EDEBE3' }}>
-        <div style={{ maxWidth: '1320px', margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+        <div className="g-nosotros" style={{ maxWidth: '1320px', margin: '0 auto' }}>
           <div style={{ aspectRatio: '4/3', position: 'relative', overflow: 'hidden' }}>
             <Image src="/images/Contacto.jpg" alt="Del taller a tu armario" fill sizes="(max-width:1320px) 50vw, 660px" style={{ objectFit: 'cover' }} />
           </div>

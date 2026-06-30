@@ -26,7 +26,7 @@ export default function ContactoPage() {
       </section>
 
       <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '44px 32px 90px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '64px', alignItems: 'start' }}>
+        <div className="g-contact">
           {/* Form */}
           <form
             onSubmit={(e) => { e.preventDefault(); showToast('Mensaje enviado. Te responderemos pronto.'); }}
