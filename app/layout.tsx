@@ -52,10 +52,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           minHeight: '100vh',
         }}
       >
-        <AnnouncementBar />
-        <Header />
-        <main style={{ display: 'block' }}>{children}</main>
-        <Footer />
+        {/* overflowX clip clips content without creating scroll container (sticky still works) */}
+        <div style={{ overflowX: 'clip', width: '100%' }}>
+          <AnnouncementBar />
+          <Header />
+          <main style={{ display: 'block' }}>{children}</main>
+          <Footer />
+        </div>
         <CartDrawer />
         <SearchPanel />
         <Toast />
