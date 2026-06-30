@@ -28,8 +28,8 @@ export default function CarritoPage() {
         <EmptyCart />
       ) : (
         <>
-          <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '40px 32px 0' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '56px', alignItems: 'start' }}>
+          <section className="mob-px" style={{ maxWidth: '1320px', margin: '0 auto', padding: '40px 32px 0' }}>
+            <div className="g2-cart">
               <div style={{ borderTop: '1px solid #20221E' }}>
                 {cartItems.map((item) => (
                   <CartItemRow
@@ -46,9 +46,9 @@ export default function CarritoPage() {
             </div>
           </section>
 
-          <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '90px 32px 110px' }}>
+          <section className="mob-px" style={{ maxWidth: '1320px', margin: '0 auto', padding: '90px 32px 110px' }}>
             <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: '32px', margin: '0 0 24px' }}>Quizá te guste</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '18px' }}>
+            <div className="g4">
               {featured.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>
           </section>

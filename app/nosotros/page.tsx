@@ -32,8 +32,8 @@ export default function NosotrosPage() {
         </div>
       </section>
 
-      <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '90px 32px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '48px' }}>
+      <section className="mob-px" style={{ maxWidth: '1320px', margin: '0 auto', padding: '90px 32px' }}>
+        <div className="g3-valores">
           {VALUES.map((v) => (
             <div key={v.num}>
               <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '40px', color: '#3B4A3F' }}>{v.num}</div>

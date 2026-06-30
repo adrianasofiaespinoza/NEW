@@ -27,9 +27,9 @@ export default function ProductoPage({ params }: { params: { id: string } }) {
 
       <ProductReviews />
 
-      <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '90px 32px 110px' }}>
+      <section className="mob-px" style={{ maxWidth: '1320px', margin: '0 auto', padding: '90px 32px 110px' }}>
         <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: '34px', margin: '0 0 26px' }}>Completa el look</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '20px 18px' }}>
+        <div className="g4">
           {related.map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
       </section>

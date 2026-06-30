@@ -22,8 +22,8 @@ export default function FavoritosPage() {
           <Link href="/tienda" style={{ display: 'inline-block', background: '#3B4A3F', color: '#F3F1EA', fontSize: '12px', letterSpacing: '0.14em', textTransform: 'uppercase', padding: '16px 34px', borderRadius: '2px' }}>Explorar la tienda</Link>
         </section>
       ) : (
-        <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '40px 32px 110px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '24px 18px' }}>
+        <section className="mob-px" style={{ maxWidth: '1320px', margin: '0 auto', padding: '40px 32px 110px' }}>
+          <div className="g4-store">
             {favProducts.map((p) => <ProductCard key={p.id} product={p} showQuickAdd />)}
           </div>
         </section>

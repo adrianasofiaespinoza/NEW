@@ -12,16 +12,16 @@ interface Props {
 
 export function FilterBar({ cat, sort, onCat, onSort }: Props) {
   return (
-    <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '36px 32px 0', position: 'sticky', top: '66px', zIndex: 20, background: 'rgba(243,241,234,0.92)', backdropFilter: 'blur(8px)' }}>
+    <section className="mob-px" style={{ maxWidth: '1320px', margin: '0 auto', padding: '36px 32px 0', position: 'sticky', top: '66px', zIndex: 20, background: 'rgba(243,241,234,0.92)', backdropFilter: 'blur(8px)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', borderBottom: '1px solid #E2DFD5', paddingBottom: '18px' }}>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="filter-cats">
           {CATS.map((c) => (
             <button
               key={c}
               onClick={() => onCat(c)}
               style={{
                 cursor: 'pointer', fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase',
-                padding: '8px 16px', borderRadius: '40px',
+                padding: '8px 16px', borderRadius: '40px', flexShrink: 0,
                 border: `1px solid ${cat === c ? '#20221E' : '#cfc9ba'}`,
                 background: cat === c ? '#20221E' : 'transparent',
                 color: cat === c ? '#F3F1EA' : '#3A3D37',
@@ -32,8 +32,8 @@ export function FilterBar({ cat, sort, onCat, onSort }: Props) {
             </button>
           ))}
         </div>
-        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-          <span style={{ fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#8a8d84' }}>Ordenar:</span>
+        <div className="filter-sort">
+          <span style={{ fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#8a8d84', flexShrink: 0 }}>Ordenar:</span>
           {SORTS.map((o) => (
             <button
               key={o}
@@ -41,9 +41,9 @@ export function FilterBar({ cat, sort, onCat, onSort }: Props) {
               style={{
                 cursor: 'pointer', background: 'none', border: 'none',
                 borderBottom: `1px solid ${sort === o ? '#3B4A3F' : 'transparent'}`,
-                fontSize: '11px', letterSpacing: '0.08em', padding: '6px 12px',
+                fontSize: '11px', letterSpacing: '0.08em', padding: '6px 10px',
                 color: sort === o ? '#3B4A3F' : '#8a8d84',
-                fontFamily: 'inherit',
+                fontFamily: 'inherit', flexShrink: 0,
               }}
             >
               {o}
