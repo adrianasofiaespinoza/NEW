@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+html {
+  font-size: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #cfcabc transparent;
+  scrollbar-gutter: stable;
+}
+html, body { margin: 0; }
+a { text-decoration: none; color: inherit; }
+button { background: none; border: none; font-family: inherit; cursor: pointer; }
+::selection { background: #3B4A3F; color: #F3F1EA; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #cfcabc; border-radius: 10px; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slideIn {
+  from { transform: translateX(100%); }
+  to   { transform: none; }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
