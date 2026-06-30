@@ -1,16 +1,21 @@
 * { box-sizing: border-box; }
 html {
   font-size: 16px;
-  scrollbar-width: thin;
-  scrollbar-color: #cfcabc transparent;
-  scrollbar-gutter: stable;
+  overflow-x: clip;
+}
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #cfcabc transparent;
+    scrollbar-gutter: stable;
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #cfcabc; border-radius: 10px; }
 }
 html, body { margin: 0; }
 a { text-decoration: none; color: inherit; }
 button { background: none; border: none; font-family: inherit; cursor: pointer; }
 ::selection { background: #3B4A3F; color: #F3F1EA; }
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: #cfcabc; border-radius: 10px; }
 
 /* ─── Layout grids ─── */
 .hero-grid     { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; min-height: calc(100vh - 102px); }
