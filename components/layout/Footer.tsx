@@ -15,8 +15,8 @@ export function Footer() {
     <footer style={{ background: '#191B17', color: '#EDEBE3', padding: '60px 0 30px' }}>
       <div style={{ maxWidth: '1320px', margin: '0 auto', padding: '0 24px' }}>
         <div className="g-footer-cols mob-px">
-          {/* Brand + newsletter */}
-          <div>
+          {/* Brand + newsletter — spans full width on mobile */}
+          <div className="footer-brand">
             <div style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 600, fontSize: '30px', letterSpacing: '0.22em' }}>NEW</div>
             <p style={{ fontSize: '13px', color: '#9a9d94', margin: '16px 0 14px', maxWidth: '250px' }}>
               Recibe primero los lanzamientos y editoriales. Sin ruido, solo lo esencial.

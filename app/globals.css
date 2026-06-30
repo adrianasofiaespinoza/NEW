@@ -41,6 +41,10 @@ button { background: none; border: none; font-family: inherit; cursor: pointer; 
 .filter-cats { display: flex; gap: 8px; flex-wrap: wrap; }
 .filter-sort { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
 
+/* Cuenta desktop layout */
+.cuenta-desktop { display: grid; grid-template-columns: 230px 1fr; gap: 48px; align-items: start; }
+.cuenta-mobile  { display: none; }
+
 /* desktop / mobile nav toggle */
 .desk-nav { display: flex; }
 .mob-nav  { display: none; }
@@ -79,6 +83,14 @@ button { background: none; border: none; font-family: inherit; cursor: pointer; 
   /* Extra grids */
   .g3-valores { grid-template-columns: 1fr; gap: 32px; }
   .g2-cart    { grid-template-columns: 1fr; gap: 32px; }
+
+  /* Footer: brand full width, 3-col links below */
+  .g-footer-cols { grid-template-columns: 1fr 1fr 1fr; gap: 24px 16px; }
+  .footer-brand  { grid-column: 1 / -1; }
+
+  /* Cuenta: toggle desktop/mobile layouts */
+  .cuenta-desktop { display: none; }
+  .cuenta-mobile  { display: block; }
 
   /* FilterBar: categories scroll horizontal, sort buttons wrap */
   .filter-cats { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px; }
