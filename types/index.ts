@@ -9,6 +9,19 @@ export interface Product {
   image?: string;
   description?: string;
   materials?: string;
+  /** Units in stock per size (loaded from the database). */
+  sizes?: SizeStock[];
+}
+
+export interface SizeStock {
+  size: string;
+  stock: number;
+}
+
+export interface SessionUser {
+  id: number;
+  name: string;
+  email: string;
 }
 
 export interface CartItem {
@@ -33,11 +46,11 @@ export interface Review {
   text: string;
 }
 
-export interface Order {
-  id: string;
-  date: string;
-  items: number;
-  total: string;
+export interface OrderSummary {
+  id: number;
+  createdAt: string;
   status: string;
-  statusCol: string;
+  totalCents: number;
+  itemCount: number;
+  items: { productId: number; productName: string; size: string; quantity: number; unitPriceCents: number }[];
 }
