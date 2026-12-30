@@ -1,11 +1,12 @@
 'use client';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { CartItem } from '@/types';
+import type { CartItem, SessionUser } from '@/types';
 
 interface StoreState {
   cart: CartItem[];
   favs: number[];
+  user: SessionUser | null;
   cartOpen: boolean;
   searchOpen: boolean;
   toast: string | null;
@@ -16,18 +17,22 @@ interface StoreState {
   clearCart: () => void;
 
   toggleFav: (id: number) => void;
-  isFaved: (id: number) => boolean;
+  setFavs: (ids: number[]) => void;
+  setUser: (user: SessionUser | null) => void;
 
   setCartOpen: (open: boolean) => void;
   setSearchOpen: (open: boolean) => void;
   showToast: (msg: string) => void;
 }
 
+export const MAX_QTY = 10;
+
 export const useStore = create<StoreState>()(
   persist(
     (set, get) => ({
       cart: [],
       favs: [],
+      user: null,
       cartOpen: false,
       searchOpen: false,
       toast: null,
@@ -37,7 +42,7 @@ export const useStore = create<StoreState>()(
           const idx = s.cart.findIndex((c) => c.id === id && c.size === size);
           const cart =
             idx >= 0
-              ? s.cart.map((c, i) => (i === idx ? { ...c, qty: c.qty + 1 } : c))
+              ? s.cart.map((c, i) => (i === idx ? { ...c, qty: Math.min(MAX_QTY, c.qty + 1) } : c))
               : [...s.cart, { id, size, qty: 1 }];
           return { cart, cartOpen: true };
         });
@@ -50,7 +55,7 @@ export const useStore = create<StoreState>()(
       changeQty: (id, size, delta) =>
         set((s) => ({
           cart: s.cart.map((c) =>
-            c.id === id && c.size === size ? { ...c, qty: Math.max(1, c.qty + delta) } : c
+            c.id === id && c.size === size ? { ...c, qty: Math.min(MAX_QTY, Math.max(1, c.qty + delta)) } : c
           ),
         })),
 
@@ -58,13 +63,23 @@ export const useStore = create<StoreState>()(
 
       toggleFav: (id) => {
         const wasFaved = get().favs.includes(id);
-        set((s) => ({
-          favs: wasFaved ? s.favs.filter((x) => x !== id) : [...s.favs, id],
-        }));
+        set((s) => ({ favs: wasFaved ? s.favs.filter((x) => x !== id) : [...s.favs, id] }));
         get().showToast(wasFaved ? 'Quitado de favoritos' : 'Añadido a favoritos');
+        // Logged-in users keep their favorites in the database.
+        if (get().user) {
+          const request = wasFaved
+            ? fetch(`/api/favorites/${id}`, { method: 'DELETE' })
+            : fetch('/api/favorites', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ productIds: [id] }),
+              });
+          request.catch(() => get().showToast('No se pudo guardar el cambio'));
+        }
       },
 
-      isFaved: (id) => get().favs.includes(id),
+      setFavs: (ids) => set({ favs: ids }),
+      setUser: (user) => set({ user }),
 
       setCartOpen: (open) => set({ cartOpen: open }),
       setSearchOpen: (open) => set({ searchOpen: open }),
@@ -80,32 +95,3 @@ export const useStore = create<StoreState>()(
     }
   )
 );
-
-export function useCartTotals() {
-  const cart = useStore((s) => s.cart);
-  const { PRODUCTS } = require('@/lib/data');
-  const { usd } = require('@/lib/data');
-
-  const subtotal = cart.reduce((acc, c) => {
-    const p = PRODUCTS.find((x: { id: number }) => x.id === c.id);
-    return acc + (p ? p.price * c.qty : 0);
-  }, 0);
-  const count = cart.reduce((a, c) => a + c.qty, 0);
-  const freeShip = subtotal >= 150 || subtotal === 0;
-  const shipping = freeShip ? 0 : 4.95;
-  const total = subtotal + shipping;
-
-  return {
-    subtotal,
-    count,
-    freeShip,
-    shipping,
-    total,
-    subtotalStr: usd(subtotal),
-    shippingStr: freeShip ? 'Gratis' : usd(shipping),
-    totalStr: usd(total),
-    shipMsg: freeShip
-      ? 'Tu pedido tiene envío gratuito.'
-      : `Te faltan ${usd(150 - subtotal)} para el envío gratis.`,
-  };
-}

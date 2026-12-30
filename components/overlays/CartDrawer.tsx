@@ -1,24 +1,26 @@
 'use client';
 import Link from 'next/link';
-import { useStore, useCartTotals } from '@/lib/store';
-import { PRODUCTS, tintFor } from '@/lib/data';
+import { useStore } from '@/lib/store';
+import { useCart } from '@/lib/catalog-context';
+import { formatUsd } from '@/lib/pricing';
+import { useShallow } from 'zustand/react/shallow';
+import { tintFor } from '@/lib/data';
 
 export function CartDrawer() {
-  const { cartOpen, setCartOpen, cart, changeQty, removeFromCart } = useStore((s) => ({
+  const { cartOpen, setCartOpen, changeQty, removeFromCart } = useStore(useShallow((s) => ({
     cartOpen: s.cartOpen,
     setCartOpen: s.setCartOpen,
-    cart: s.cart,
     changeQty: s.changeQty,
     removeFromCart: s.removeFromCart,
-  }));
-  const { subtotalStr, shippingStr, totalStr, shipMsg } = useCartTotals();
+  })));
+  const { lines, subtotalStr, shippingStr, totalStr, shipMsg } = useCart();
 
   if (!cartOpen) return null;
 
-  const cartItems = cart.map((c) => {
-    const p = PRODUCTS.find((x) => x.id === c.id)!;
-    return { ...c, name: p.name, cat: p.cat, price: p.price, tint: tintFor(p.id), lineStr: '$' + (p.price * c.qty).toLocaleString('en-US') };
-  });
+  const cartItems = lines.map((l) => ({
+    ...l, name: l.product.name, cat: l.product.cat, price: l.product.price, tint: tintFor(l.id),
+    lineStr: formatUsd(l.unitPriceCents * l.qty),
+  }));
 
   return (
     <>
@@ -47,7 +49,7 @@ export function CartDrawer() {
         </div>
 
         {/* Empty */}
-        {cart.length === 0 && (
+        {cartItems.length === 0 && (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '18px', padding: '40px', textAlign: 'center' }}>
             <div style={{ fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic', fontSize: '28px', color: '#3B4A3F' }}>Aún está vacío</div>
             <p style={{ fontSize: '14px', color: '#6B6E66', margin: 0 }}>Las prendas que añadas aparecerán aquí.</p>
@@ -58,7 +60,7 @@ export function CartDrawer() {
         )}
 
         {/* Items */}
-        {cart.length > 0 && (
+        {cartItems.length > 0 && (
           <>
             <div style={{ flex: 1, overflowY: 'auto', padding: '8px 28px' }}>
               {cartItems.map((item) => (

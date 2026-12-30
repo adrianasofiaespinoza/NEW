@@ -1,21 +1,17 @@
 'use client';
-import { useStore, useCartTotals } from '@/lib/store';
-import { PRODUCTS } from '@/lib/data';
+import { useCart, useProducts } from '@/lib/catalog-context';
+import { formatUsd } from '@/lib/pricing';
 import { ProductCard }  from '@/components/ui/ProductCard';
 import { CartItemRow }  from '@/components/carrito/CartItemRow';
 import { CartSummary }  from '@/components/carrito/CartSummary';
 import { EmptyCart }    from '@/components/carrito/EmptyCart';
 
-const featured = PRODUCTS.filter((p) => p.badge).slice(0, 4);
-
 export default function CarritoPage() {
-  const cart  = useStore((s) => s.cart);
-  const { count } = useCartTotals();
+  const products = useProducts();
+  const featured = products.filter((p) => p.badge).slice(0, 4);
+  const { lines, count } = useCart();
 
-  const cartItems = cart.map((c) => {
-    const p = PRODUCTS.find((x) => x.id === c.id)!;
-    return { ...c, product: p, lineStr: '$' + (p.price * c.qty).toLocaleString('en-US') };
-  });
+  const cartItems = lines.map((l) => ({ ...l, lineStr: formatUsd(l.unitPriceCents * l.qty) }));
 
   return (
     <div style={{ animation: 'fadeIn .5s ease both' }}>
@@ -24,7 +20,7 @@ export default function CarritoPage() {
         <p style={{ color: '#6B6E66', fontSize: '14px', margin: '10px 0 0' }}>{count} artículos</p>
       </section>
 
-      {cart.length === 0 ? (
+      {lines.length === 0 ? (
         <EmptyCart />
       ) : (
         <>

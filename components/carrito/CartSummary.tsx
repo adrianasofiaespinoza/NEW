@@ -1,9 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { useCartTotals } from '@/lib/store';
+import { useCart } from '@/lib/catalog-context';
 
 export function CartSummary() {
-  const { subtotalStr, shippingStr, totalStr, shipMsg } = useCartTotals();
+  const { subtotalStr, shippingStr, totalStr, shipMsg } = useCart();
 
   return (
     <div style={{ position: 'sticky', top: '90px', background: '#FBFAF6', border: '1px solid #E2DFD5', borderRadius: '3px', padding: '30px' }}>

@@ -2,7 +2,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { SIZES, usd } from '@/lib/data';
+import { MAX_QTY } from '@/lib/store';
 import { useStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 import type { Product } from '@/types';
 
 const ACCORDION = [
@@ -15,13 +17,16 @@ export function ProductInfo({ product }: { product: Product }) {
   const [size, setSize]       = useState<string | null>(null);
   const [colorIdx, setColorIdx] = useState(0);
 
-  const { addToCart, toggleFav, isFaved, showToast } = useStore((s) => ({
+  const { addToCart, toggleFav, faved, showToast } = useStore(useShallow((s) => ({
     addToCart: s.addToCart,
     toggleFav: s.toggleFav,
-    isFaved: s.isFaved,
+    faved: s.favs.includes(product.id),
     showToast: s.showToast,
-  }));
-  const faved = isFaved(product.id);
+  })));
+
+  // Products without stock data (should not happen) fall back to all sizes available.
+  const sizes = product.sizes ?? SIZES.map((z) => ({ size: z, stock: MAX_QTY }));
+  const selectedStock = size ? sizes.find((s) => s.size === size)?.stock ?? null : null;
 
   const handleAdd = () => {
     if (!size) { showToast('Selecciona una talla'); return; }
@@ -59,16 +64,27 @@ export function ProductInfo({ product }: { product: Product }) {
           <Link href="/contacto" style={{ fontSize: '11px', letterSpacing: '0.08em', color: '#8a8d84', borderBottom: '1px solid #d8cfc7' }}>Guía de tallas</Link>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
-          {SIZES.map((z) => (
-            <button
-              key={z}
-              onClick={() => setSize(z)}
-              style={{ cursor: 'pointer', minWidth: '48px', textAlign: 'center', padding: '12px 0', fontSize: '13px', border: `1px solid ${size === z ? '#20221E' : '#cfc9ba'}`, background: size === z ? '#20221E' : 'transparent', color: size === z ? '#F3F1EA' : '#20221E', borderRadius: '2px', fontFamily: 'inherit' }}
-            >
-              {z}
-            </button>
-          ))}
+          {sizes.map(({ size: z, stock }) => {
+            const soldOut = stock === 0;
+            return (
+              <button
+                key={z}
+                onClick={() => setSize(z)}
+                disabled={soldOut}
+                aria-label={soldOut ? `Talla ${z} agotada` : `Talla ${z}`}
+                title={soldOut ? 'Agotada' : undefined}
+                style={{ cursor: soldOut ? 'not-allowed' : 'pointer', minWidth: '48px', textAlign: 'center', padding: '12px 0', fontSize: '13px', border: `1px solid ${size === z ? '#20221E' : '#cfc9ba'}`, background: size === z ? '#20221E' : 'transparent', color: size === z ? '#F3F1EA' : soldOut ? '#b5b1a6' : '#20221E', textDecoration: soldOut ? 'line-through' : 'none', borderRadius: '2px', fontFamily: 'inherit' }}
+              >
+                {z}
+              </button>
+            );
+          })}
         </div>
+        {selectedStock !== null && selectedStock <= 3 && (
+          <div style={{ fontSize: '12px', color: '#7a5c3e', marginTop: '10px' }}>
+            {selectedStock === 1 ? 'Solo queda 1 unidad' : `Solo quedan ${selectedStock} unidades`}
+          </div>
+        )}
       </div>
 
       {/* Actions */}

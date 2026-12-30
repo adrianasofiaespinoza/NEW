@@ -1,18 +1,22 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useShallow } from 'zustand/react/shallow';
+import { useStore } from '@/lib/store';
+import { formatUsd } from '@/lib/pricing';
+import type { OrderSummary, SessionUser } from '@/types';
 
-const ORDERS = [
-  { id: '#NEW-2418', date: '18 jun 2026', items: 3, total: '$377', status: 'Entregado', statusCol: '#3B4A3F' },
-  { id: '#NEW-2390', date: '2 jun 2026',  items: 1, total: '$119', status: 'En camino',  statusCol: '#7a5c3e' },
-  { id: '#NEW-2351', date: '14 may 2026', items: 2, total: '$208', status: 'Entregado', statusCol: '#3B4A3F' },
-];
+type Address = { firstName: string; lastName: string; address: string; city: string; postalCode: string; country: string };
+
+const STATUS: Record<string, { label: string; color: string }> = {
+  confirmed: { label: 'Confirmado', color: '#3B4A3F' },
+};
 
 const TABS = [
   { key: 'pedidos',     label: 'Pedidos' },
   { key: 'datos',       label: 'Datos' },
-  { key: 'direcciones', label: 'Direcciones' },
-  { key: 'pagos',       label: 'Pagos' },
+  { key: 'direcciones', label: 'Dirección' },
   { key: 'favoritos',   label: 'Favoritos' },
 ] as const;
 
@@ -22,82 +26,139 @@ const inputStyle: React.CSSProperties = {
   width: '100%', padding: '14px 16px', border: '1px solid #d6d0c2',
   background: '#FBFAF6', fontFamily: 'inherit', fontSize: '14px', outline: 'none', borderRadius: '2px',
 };
+const labelStyle: React.CSSProperties = {
+  fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#6B6E66', marginBottom: '6px',
+};
+const h2Style: React.CSSProperties = {
+  fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: '28px', margin: '0 0 22px',
+};
 
-function TabContent({ tab }: { tab: Tab }) {
+const dateFmt = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', year: 'numeric' });
+
+interface AccountData {
+  user: SessionUser | null;
+  orders: OrderSummary[] | null;
+  address: Address | null;
+  onNameSaved: (user: SessionUser) => void;
+}
+
+function Orders({ orders }: { orders: OrderSummary[] | null }) {
+  if (orders === null) return <p style={{ color: '#8a8d84', fontSize: '14px' }}>Cargando pedidos…</p>;
+  if (orders.length === 0) {
+    return (
+      <p style={{ color: '#6B6E66', fontSize: '14px' }}>
+        Aún no tienes pedidos. <Link href="/tienda" style={{ borderBottom: '1px solid #c3bdae' }}>Explorar la tienda</Link>
+      </p>
+    );
+  }
+  return (
+    <>
+      {orders.map((o) => {
+        const status = STATUS[o.status] ?? { label: o.status, color: '#3B4A3F' };
+        return (
+          <div key={o.id} style={{ border: '1px solid #E2DFD5', borderRadius: '3px', padding: '22px 24px', marginBottom: '14px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              <div>
+                <div style={{ fontSize: '14px', fontWeight: 600 }}>Pedido #NEW-{o.id}</div>
+                <div style={{ fontSize: '12px', color: '#8a8d84', marginTop: '3px' }}>
+                  {dateFmt.format(new Date(o.createdAt))} · {o.itemCount} {o.itemCount === 1 ? 'artículo' : 'artículos'}
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '18px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: status.color }}>{status.label}</span>
+                <span style={{ fontSize: '15px' }}>{formatUsd(o.totalCents)}</span>
+              </div>
+            </div>
+            <div style={{ fontSize: '13px', color: '#6B6E66', marginTop: '12px', lineHeight: 1.6 }}>
+              {o.items.map((i) => `${i.productName} (talla ${i.size}) ×${i.quantity}`).join(' · ')}
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function ProfileForm({ user, onNameSaved }: { user: SessionUser | null; onNameSaved: (user: SessionUser) => void }) {
+  const [name, setName] = useState(user?.name ?? '');
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const save = async () => {
+    setSaving(true);
+    setMessage(null);
+    const res = await fetch('/api/auth/me', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    });
+    const body = await res.json();
+    setSaving(false);
+    if (res.ok) {
+      onNameSaved(body.user);
+      setMessage('Cambios guardados');
+    } else {
+      setMessage(body.fields?.name ?? body.error);
+    }
+  };
+
+  return (
+    <>
+      <div style={{ display: 'grid', gap: '16px', maxWidth: '560px' }}>
+        <div>
+          <div style={labelStyle}>Nombre</div>
+          <input value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
+        </div>
+        <div>
+          <div style={labelStyle}>Email</div>
+          <input value={user?.email ?? ''} readOnly style={{ ...inputStyle, color: '#8a8d84' }} />
+        </div>
+      </div>
+      <button onClick={save} disabled={saving} style={{ cursor: 'pointer', display: 'inline-block', marginTop: '24px', background: '#3B4A3F', color: '#F3F1EA', fontSize: '12px', letterSpacing: '0.14em', textTransform: 'uppercase', padding: '14px 30px', borderRadius: '2px', border: 'none', fontFamily: 'inherit' }}>
+        {saving ? 'Guardando…' : 'Guardar cambios'}
+      </button>
+      {message && <div style={{ fontSize: '13px', color: '#3B4A3F', marginTop: '12px' }}>{message}</div>}
+    </>
+  );
+}
+
+function TabContent({ tab, data }: { tab: Tab; data: AccountData }) {
+  const { user, orders, address, onNameSaved } = data;
   return (
     <>
       {tab === 'pedidos' && (
         <>
-          <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: '28px', margin: '0 0 22px' }}>Mis pedidos</h2>
-          {ORDERS.map((o) => (
-            <div key={o.id} style={{ border: '1px solid #E2DFD5', borderRadius: '3px', padding: '22px 24px', marginBottom: '14px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                <div>
-                  <div style={{ fontSize: '14px', fontWeight: 600 }}>Pedido {o.id}</div>
-                  <div style={{ fontSize: '12px', color: '#8a8d84', marginTop: '3px' }}>{o.date} · {o.items} artículos</div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '18px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: o.statusCol }}>{o.status}</span>
-                  <span style={{ fontSize: '15px' }}>{o.total}</span>
-                  <Link href="/tienda" style={{ fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase', border: '1px solid #20221E', padding: '9px 16px', borderRadius: '2px' }}>Repetir</Link>
-                </div>
-              </div>
-            </div>
-          ))}
+          <h2 style={h2Style}>Mis pedidos</h2>
+          <Orders orders={orders} />
         </>
       )}
 
       {tab === 'datos' && (
         <>
-          <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: '28px', margin: '0 0 22px' }}>Datos personales</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', maxWidth: '560px' }}>
-            <div>
-              <div style={{ fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#6B6E66', marginBottom: '6px' }}>Nombre</div>
-              <input defaultValue="Alex" style={inputStyle} />
-            </div>
-            <div>
-              <div style={{ fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#6B6E66', marginBottom: '6px' }}>Apellidos</div>
-              <input defaultValue="García" style={inputStyle} />
-            </div>
-            <div style={{ gridColumn: '1/3' }}>
-              <div style={{ fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#6B6E66', marginBottom: '6px' }}>Email</div>
-              <input defaultValue="alex@correo.com" style={inputStyle} />
-            </div>
-          </div>
-          <button style={{ cursor: 'pointer', display: 'inline-block', marginTop: '24px', background: '#3B4A3F', color: '#F3F1EA', fontSize: '12px', letterSpacing: '0.14em', textTransform: 'uppercase', padding: '14px 30px', borderRadius: '2px', border: 'none', fontFamily: 'inherit' }}>
-            Guardar cambios
-          </button>
+          <h2 style={h2Style}>Datos personales</h2>
+          <ProfileForm key={user?.id ?? 0} user={user} onNameSaved={onNameSaved} />
         </>
       )}
 
       {tab === 'direcciones' && (
         <>
-          <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: '28px', margin: '0 0 22px' }}>Direcciones</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', maxWidth: '640px' }}>
-            <div style={{ border: '1px solid #20221E', borderRadius: '3px', padding: '22px' }}>
-              <div style={{ fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#3B4A3F', marginBottom: '8px' }}>Principal</div>
-              <div style={{ fontSize: '14px', color: '#3A3D37', lineHeight: 1.6 }}>Alex García<br />Calle Serrano 21<br />28001 Madrid · España</div>
+          <h2 style={h2Style}>Dirección</h2>
+          {address ? (
+            <div style={{ border: '1px solid #20221E', borderRadius: '3px', padding: '22px', maxWidth: '360px' }}>
+              <div style={{ fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#3B4A3F', marginBottom: '8px' }}>Último envío</div>
+              <div style={{ fontSize: '14px', color: '#3A3D37', lineHeight: 1.6 }}>
+                {address.firstName} {address.lastName}<br />{address.address}<br />{address.postalCode} {address.city} · {address.country}
+              </div>
             </div>
-            <div style={{ border: '1px dashed #cfc9ba', borderRadius: '3px', padding: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#8a8d84', fontSize: '13px', cursor: 'pointer' }}>
-              + Añadir dirección
-            </div>
-          </div>
-        </>
-      )}
-
-      {tab === 'pagos' && (
-        <>
-          <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: '28px', margin: '0 0 22px' }}>Métodos de pago</h2>
-          <div style={{ border: '1px solid #E2DFD5', borderRadius: '3px', padding: '22px', maxWidth: '420px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '14px' }}>Visa •••• 4242</span>
-            <span style={{ fontSize: '12px', color: '#8a8d84' }}>Caduca 09/28</span>
-          </div>
+          ) : (
+            <p style={{ color: '#6B6E66', fontSize: '14px' }}>Guardaremos la dirección de tu primer pedido.</p>
+          )}
         </>
       )}
 
       {tab === 'favoritos' && (
         <>
-          <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: '28px', margin: '0 0 22px' }}>Mis favoritos</h2>
+          <h2 style={h2Style}>Mis favoritos</h2>
           <Link href="/favoritos" style={{ fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#3B4A3F', borderBottom: '1px solid #c3bdae' }}>
             Ver todos los favoritos →
           </Link>
@@ -110,15 +171,50 @@ function TabContent({ tab }: { tab: Tab }) {
 export default function CuentaPage() {
   const [tab, setTab] = useState<Tab>('pedidos');
   const [openAccordion, setOpenAccordion] = useState<Tab | null>(null);
+  const router = useRouter();
+  const { user, setUser, setFavs, showToast } = useStore(useShallow((s) => ({
+    user: s.user, setUser: s.setUser, setFavs: s.setFavs, showToast: s.showToast,
+  })));
+  const [orders, setOrders] = useState<OrderSummary[] | null>(null);
+  const [address, setAddress] = useState<Address | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      fetch('/api/auth/me').then((r) => r.json()),
+      fetch('/api/orders').then((r) => (r.ok ? r.json() : { orders: [] })),
+    ])
+      .then(([me, list]) => {
+        if (cancelled) return;
+        if (me.user) setUser(me.user);
+        setAddress(me.lastAddress);
+        setOrders(list.orders);
+      })
+      .catch(() => !cancelled && setOrders([]));
+    return () => { cancelled = true; };
+  }, [setUser]);
+
+  const logout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    setUser(null);
+    setFavs([]);
+    showToast('Sesión cerrada');
+    router.push('/');
+    router.refresh();
+  };
 
   const toggleAccordion = (key: Tab) =>
     setOpenAccordion((prev) => (prev === key ? null : key));
+
+  const data: AccountData = { user, orders, address, onNameSaved: setUser };
 
   return (
     <div style={{ animation: 'fadeIn .5s ease both' }}>
       <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '48px 32px 0' }}>
         <div style={{ fontSize: '11px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#3B4A3F', marginBottom: '10px' }}>Mi cuenta</div>
-        <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: 'clamp(38px,4.5vw,58px)', margin: 0 }}>Hola, Alex</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: 'clamp(38px,4.5vw,58px)', margin: 0 }}>
+          Hola{user ? `, ${user.name.split(' ')[0]}` : ''}
+        </h1>
       </section>
 
       <section style={{ maxWidth: '1320px', margin: '0 auto', padding: '40px 32px 110px' }}>
@@ -135,12 +231,12 @@ export default function CuentaPage() {
                 {t.label}
               </button>
             ))}
-            <button style={{ cursor: 'pointer', display: 'block', width: '100%', textAlign: 'left', padding: '13px 0', fontSize: '13px', letterSpacing: '0.06em', color: '#a08f86', background: 'none', border: 'none', fontFamily: 'inherit' }}>
+            <button onClick={logout} style={{ cursor: 'pointer', display: 'block', width: '100%', textAlign: 'left', padding: '13px 0', fontSize: '13px', letterSpacing: '0.06em', color: '#a08f86', background: 'none', border: 'none', fontFamily: 'inherit' }}>
               Cerrar sesión
             </button>
           </div>
           <div style={{ minHeight: '300px' }}>
-            <TabContent tab={tab} />
+            <TabContent tab={tab} data={data} />
           </div>
         </div>
 
@@ -160,13 +256,13 @@ export default function CuentaPage() {
                 </button>
                 {openAccordion === t.key && (
                   <div style={{ paddingBottom: '32px' }}>
-                    <TabContent tab={t.key} />
+                    <TabContent tab={t.key} data={data} />
                   </div>
                 )}
               </div>
             ))}
           </div>
-          <button style={{ display: 'block', padding: '17px 0', fontSize: '14px', letterSpacing: '0.06em', color: '#a08f86', background: 'none', border: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>
+          <button onClick={logout} style={{ display: 'block', padding: '17px 0', fontSize: '14px', letterSpacing: '0.06em', color: '#a08f86', background: 'none', border: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>
             Cerrar sesión
           </button>
         </div>

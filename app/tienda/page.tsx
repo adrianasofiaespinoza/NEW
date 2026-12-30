@@ -1,19 +1,20 @@
 'use client';
 import { useState, useMemo } from 'react';
-import { PRODUCTS } from '@/lib/data';
+import { useProducts } from '@/lib/catalog-context';
 import { ProductCard } from '@/components/ui/ProductCard';
 import { FilterBar }   from '@/components/tienda/FilterBar';
 
 export default function TiendaPage() {
   const [cat, setCat]   = useState('Todo');
   const [sort, setSort] = useState('Destacados');
+  const PRODUCTS = useProducts();
 
   const products = useMemo(() => {
     let list = cat === 'Todo' ? PRODUCTS : PRODUCTS.filter((p) => p.cat === cat);
     if (sort === 'Precio ↑') list = [...list].sort((a, b) => a.price - b.price);
     if (sort === 'Precio ↓') list = [...list].sort((a, b) => b.price - a.price);
     return list;
-  }, [cat, sort]);
+  }, [cat, sort, PRODUCTS]);
 
   return (
     <div style={{ animation: 'fadeIn .5s ease both' }}>

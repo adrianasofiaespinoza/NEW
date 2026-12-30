@@ -2,16 +2,19 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/lib/store';
-import { PRODUCTS, tintFor, usd } from '@/lib/data';
+import { useShallow } from 'zustand/react/shallow';
+import { tintFor, usd } from '@/lib/data';
+import { useProducts } from '@/lib/catalog-context';
 
 const SUGGESTIONS = ['Abrigos', 'Punto', 'Vestidos', 'Camisas', 'Accesorios', 'Novedades'];
 
 export function SearchPanel() {
-  const { searchOpen, setSearchOpen } = useStore((s) => ({
+  const { searchOpen, setSearchOpen } = useStore(useShallow((s) => ({
     searchOpen: s.searchOpen,
     setSearchOpen: s.setSearchOpen,
-  }));
+  })));
   const [query, setQuery] = useState('');
+  const PRODUCTS = useProducts();
   const router = useRouter();
 
   if (!searchOpen) return null;

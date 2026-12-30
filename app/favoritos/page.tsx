@@ -1,12 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useStore } from '@/lib/store';
-import { PRODUCTS } from '@/lib/data';
+import { useProducts } from '@/lib/catalog-context';
 import { ProductCard } from '@/components/ui/ProductCard';
 
 export default function FavoritosPage() {
   const favs = useStore((s) => s.favs);
-  const favProducts = PRODUCTS.filter((p) => favs.includes(p.id));
+  const favProducts = useProducts().filter((p) => favs.includes(p.id));
 
   return (
     <div style={{ animation: 'fadeIn .5s ease both' }}>

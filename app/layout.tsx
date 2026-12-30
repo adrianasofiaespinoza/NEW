@@ -6,6 +6,12 @@ import { Footer } from '@/components/layout/Footer';
 import { CartDrawer } from '@/components/overlays/CartDrawer';
 import { SearchPanel } from '@/components/overlays/SearchPanel';
 import { Toast } from '@/components/overlays/Toast';
+import { AppProviders } from '@/lib/catalog-context';
+import { currentUser } from '@/lib/auth';
+import { getProducts } from '@/lib/catalog';
+
+// Catalog, stock and session are read from the database on every request.
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -32,12 +38,14 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [products, user] = await Promise.all([getProducts(), currentUser()]);
   return (
     <html lang="es">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font -- loaded once in the root layout, used by every page */}
         <link
           href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap"
           rel="stylesheet"
@@ -52,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           minHeight: '100vh',
         }}
       >
+        <AppProviders products={products} user={user}>
         {/* overflowX clip clips content without creating scroll container (sticky still works) */}
         <div style={{ overflowX: 'clip', width: '100%' }}>
           <AnnouncementBar />
@@ -62,6 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CartDrawer />
         <SearchPanel />
         <Toast />
+        </AppProviders>
       </body>
     </html>
   );

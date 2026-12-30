@@ -23,7 +23,7 @@ export default function NosotrosPage() {
       <section style={{ background: '#191B17', color: '#EDEBE3' }}>
         <div className="g-nosotros" style={{ maxWidth: '1320px', margin: '0 auto' }}>
           <div style={{ aspectRatio: '4/3', position: 'relative', overflow: 'hidden' }}>
-            <Image src="/images/Contacto.jpg" alt="Del taller a tu armario" fill sizes="(max-width:1320px) 50vw, 660px" style={{ objectFit: 'cover' }} />
+            <Image src="/images/contacto.webp" alt="Del taller a tu armario" fill sizes="(max-width:1320px) 50vw, 660px" style={{ objectFit: 'cover' }} />
           </div>
           <div style={{ padding: '72px 60px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: '42px', margin: '0 0 20px' }}>Del taller a tu armario</h2>

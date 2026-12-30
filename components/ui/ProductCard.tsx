@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 import { tintFor, usd } from '@/lib/data';
 import type { Product } from '@/types';
 
@@ -11,13 +12,12 @@ interface Props {
 }
 
 export function ProductCard({ product, showQuickAdd = false }: Props) {
-  const { toggleFav, isFaved, addToCart } = useStore((s) => ({
+  const { toggleFav, faved, addToCart } = useStore(useShallow((s) => ({
     toggleFav: s.toggleFav,
-    isFaved: s.isFaved,
+    faved: s.favs.includes(product.id),
     addToCart: s.addToCart,
-  }));
+  })));
 
-  const faved = isFaved(product.id);
   const tint = tintFor(product.id);
 
   return (

@@ -15,7 +15,7 @@ export function EditorialSection() {
         </div>
         <div style={{ order: 1, aspectRatio: '4/5', borderRadius: '3px', position: 'relative', overflow: 'hidden' }}>
           <Image
-            src="/images/imagen-filosofia.jpg"
+            src="/images/imagen-filosofia.webp"
             alt="Nuestra filosofía"
             fill
             sizes="(max-width:768px) 100vw, (max-width:1320px) 50vw, 630px"

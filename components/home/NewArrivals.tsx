@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { ProductCard } from '@/components/ui/ProductCard';
-import { PRODUCTS } from '@/lib/data';
+import { getProducts } from '@/lib/catalog';
 
-const featured = PRODUCTS.filter((p) => p.badge).concat(PRODUCTS).slice(0, 4);
-
-export function NewArrivals() {
+export async function NewArrivals() {
+  const products = await getProducts();
+  const featured = products.filter((p) => p.badge).concat(products.filter((p) => !p.badge)).slice(0, 4);
   return (
     <section className="mob-px" style={{ maxWidth: '1320px', margin: '0 auto', padding: '80px 32px 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '24px' }}>

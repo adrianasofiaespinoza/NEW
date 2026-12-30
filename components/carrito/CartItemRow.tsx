@@ -1,6 +1,7 @@
 'use client';
 import Image from 'next/image';
 import { useStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 import { tintFor } from '@/lib/data';
 import type { Product } from '@/types';
 
@@ -13,10 +14,10 @@ interface Props {
 }
 
 export function CartItemRow({ productId, size, qty, lineStr, product }: Props) {
-  const { changeQty, removeFromCart } = useStore((s) => ({
+  const { changeQty, removeFromCart } = useStore(useShallow((s) => ({
     changeQty: s.changeQty,
     removeFromCart: s.removeFromCart,
-  }));
+  })));
   const tint = tintFor(product.id);
 
   return (

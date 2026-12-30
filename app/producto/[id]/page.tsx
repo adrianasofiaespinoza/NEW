@@ -1,12 +1,16 @@
 import Link from 'next/link';
-import { PRODUCTS } from '@/lib/data';
+import { notFound } from 'next/navigation';
+import { getProduct, getProducts } from '@/lib/catalog';
 import { ProductCard }    from '@/components/ui/ProductCard';
 import { ProductGallery } from '@/components/producto/ProductGallery';
 import { ProductInfo }    from '@/components/producto/ProductInfo';
 import { ProductReviews } from '@/components/producto/ProductReviews';
 
-export default function ProductoPage({ params }: { params: { id: string } }) {
-  const product = PRODUCTS.find((p) => p.id === Number(params.id)) ?? PRODUCTS[0];
+export default async function ProductoPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const product = await getProduct(Number(id));
+  if (!product) notFound();
+  const PRODUCTS = await getProducts();
 
   const related = PRODUCTS
     .filter((p) => p.cat === product.cat && p.id !== product.id)

@@ -7,7 +7,7 @@ export function CollectionFocus() {
       <div className="g2" style={{ maxWidth: '1320px', margin: '0 auto' }}>
         <div style={{ aspectRatio: '1/1', position: 'relative', overflow: 'hidden' }}>
           <Image
-            src="/images/Colecciones/Atelier-Invierno.jpg"
+            src="/images/colecciones/atelier-invierno.webp"
             alt="Lookbook"
             fill
             sizes="(max-width:768px) 100vw, (max-width:1320px) 50vw, 660px"

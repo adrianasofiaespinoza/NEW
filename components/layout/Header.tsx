@@ -1,16 +1,21 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { useStore, useCartTotals } from '@/lib/store';
+import { useStore } from '@/lib/store';
+import { useCart } from '@/lib/catalog-context';
+import { useShallow } from 'zustand/react/shallow';
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { setCartOpen, setSearchOpen, favs } = useStore((s) => ({
+  const { setCartOpen, setSearchOpen, favs, user } = useStore(useShallow((s) => ({
     setCartOpen: s.setCartOpen,
     setSearchOpen: s.setSearchOpen,
     favs: s.favs,
-  }));
-  const { count: cartCount } = useCartTotals();
+    user: s.user,
+  })));
+  const { count: cartCount } = useCart();
+  const accountLabel = user ? user.name.split(' ')[0] : 'Entrar';
+  const accountHref = user ? '/cuenta' : '/login';
 
   const close = () => setMenuOpen(false);
 
@@ -67,7 +72,7 @@ export function Header() {
             Buscar
           </button>
           <Link href="/favoritos">Favoritos<span style={{ color: '#3B4A3F' }}> ({favs.length})</span></Link>
-          <Link href="/cuenta">Cuenta</Link>
+          <Link href={accountHref}>{accountLabel}</Link>
           <button onClick={() => setCartOpen(true)} style={{ cursor: 'pointer', background: 'none', border: 'none', font: 'inherit', color: '#20221E', fontWeight: 500, letterSpacing: 'inherit', textTransform: 'inherit', padding: 0 }}>
             Carrito ({cartCount})
           </button>
@@ -112,7 +117,7 @@ export function Header() {
               Buscar
             </button>
             <Link href="/favoritos" onClick={close}>Favoritos ({favs.length})</Link>
-            <Link href="/cuenta"    onClick={close}>Cuenta</Link>
+            <Link href={accountHref} onClick={close}>{accountLabel}</Link>
           </div>
         </div>
       )}
